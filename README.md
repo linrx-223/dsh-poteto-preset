@@ -39,18 +39,22 @@ dsh plugin --profile desktop add github:linrx-223/dsh-poteto-preset
 
 ## 用法
 
-- 开始任务：`/poteto-mode <任务描述>`，或直接描述任务。poteto-mode 会匹配 playbook（investigation、bug fix、perf、feature、refactoring、prototype……）并在需要时调用其他技能。
-- 单独用某个技能：输入 `/<名字>`，例如 `/how`、`/why`、`/tdd`、`/unslop`、`/reframe`、`/sharpen`。
-- 代理自己加载技能时直接 `read` 技能文件：pstack 技能带 `disable-model-invocation: true`，这是上游的设计，所以 `skill` 工具的目录里看不到它们。
+- **直接用自然语言说需求就行，不用记技能名。** 系统提示词里带一份全部技能的目录，模型会自己判断你的需求对应哪个技能，先读取它再干活，并在回复开头注明加载了哪个技能。
+- 开始一个需要严谨流程的任务：描述目标和怎么算完成即可，例如"这个列表滚动时会漂移，空闲时也漂。先复现，再修，修完拿运行证据证明。"poteto-mode 会匹配 playbook（investigation、bug fix、perf、feature、refactoring、prototype……）并在需要时调用其他技能。不要罗列技能，手写的序列反而会打乱 playbook。
+- 想指定某个技能：输入 `/<名字>`，例如 `/how`、`/why`、`/tdd`、`/unslop`、`/reframe`、`/sharpen`；敲 `/` 可以看到全部列表。
+- 不知道该用哪个：`/poteto-help 我想做 X，该用哪个？`，它只答疑并给你一句可直接发的提示词。
+- pstack 技能带 `disable-model-invocation: true`，这是上游的设计，所以 `skill` 工具的目录里看不到它们；模型通过 `read` 技能文件来加载。
 
 ## 工作原理
 
 ```
 cordis.patch.yml   insert 一条 preset-poteto：0.4.0 standard 预设的插件清单原样，
                    人设行之后加 poteto-mode 行；skill-filesystem 加 bundledSkillDir → ./skills
-index.js           Cordis 插件 poteto-mode：把 skills/poteto-mode/SKILL.md 的正文和
-                   harness/dsh.md 注册为两个 system prompt section（加载时读文件，不复制内容）
-harness/dsh.md     Cursor→DSH 映射表：工具名、子代理字段、模型 slug、路径、Cursor 独有功能
+index.js           Cordis 插件 poteto-mode，注册三个 system prompt section（加载时读文件，不复制内容）：
+                   ① harness/dsh.md 的 Cursor→DSH 映射表
+                   ② 技能目录：从每个 SKILL.md 的 description 自动生成，让自然语言能路由到任意技能
+                   ③ skills/poteto-mode/SKILL.md 的正文（poteto-mode 规则）
+harness/dsh.md     Cursor→DSH 映射表：加载技能的方式、自行匹配技能的规则、工具名、子代理字段、模型 slug、路径、Cursor 独有功能
 skills/            上游 pstack/skills/* 共 60 个技能目录 + deslop、control-ui、control-cli，一字不改
 agents/            上游 poteto-agent.md、comment-sicko.md
 ```
@@ -116,15 +120,17 @@ Use `--profile web` for a web-only profile.
 
 ### Usage
 
-- Start work with `/poteto-mode <task>`, or just describe the task. poteto-mode matches a playbook (investigation, bug fix, perf, feature, refactoring, prototype, …) and routes to other skills as steps need them.
-- Use one skill on its own by typing `/<name>`, for example `/how`, `/why`, `/tdd`, `/unslop`, `/reframe`, `/sharpen`.
-- The agent loads skills by reading their files. pstack skills carry `disable-model-invocation: true` by upstream design, so they do not appear in the `skill` tool's catalog.
+- **Just describe what you want in plain language; you do not need to remember skill names.** The system prompt carries a catalog of every bundled skill, so the model picks the matching skill itself, reads it first, and names it at the top of its reply.
+- Start rigorous work with the goal and how to tell it is done, for example "the list drifts every 750ms even when idle. Repro first, then fix and verify." poteto-mode matches a playbook (investigation, bug fix, perf, feature, refactoring, prototype, …) and routes to other skills as steps need them. Do not list skills; a hand-written sequence tends to drop steps the playbook would keep.
+- To name a skill yourself, type `/<name>`, for example `/how`, `/why`, `/tdd`, `/unslop`, `/reframe`, `/sharpen`; typing `/` shows the whole list.
+- Not sure which one: `/poteto-help I want to X, which skill?` answers and hands you a prompt without starting work.
+- pstack skills carry `disable-model-invocation: true` by upstream design, so they do not appear in the `skill` tool's catalog; the agent loads them by reading their files.
 
 ### How it works
 
 - `cordis.patch.yml` inserts one `preset-poteto` row: the 0.4.0 `standard` preset's plugin list as shipped, a `poteto-mode` row right after the persona, and `bundledSkillDir` pointing at `./skills`.
-- `index.js` (Cordis plugin `poteto-mode`) registers two system prompt sections: the body of `skills/poteto-mode/SKILL.md` and `harness/dsh.md`, both read from disk at load time.
-- `harness/dsh.md` is the Cursor→DSH mapping (tools, subagent fields, model slugs, paths, Cursor-only features), modeled on upstream's own [docs/harness/claude-code.md](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md).
+- `index.js` (Cordis plugin `poteto-mode`) registers three system prompt sections, all read from disk at load time: the Cursor→DSH mapping (`harness/dsh.md`), a skill catalog generated from each `SKILL.md`'s `description` so plain language can route to any skill, and the body of `skills/poteto-mode/SKILL.md`.
+- `harness/dsh.md` is the Cursor→DSH mapping (how to load skills, how to pick one, tools, subagent fields, model slugs, paths, Cursor-only features), modeled on upstream's own [docs/harness/claude-code.md](https://github.com/cursor/plugins/blob/main/pstack/docs/harness/claude-code.md).
 - `skills/` and `agents/` are vendored unmodified. All DSH adaptation lives in the three files above, so syncing upstream means re-vendoring those two folders; the source commit is recorded in [NOTICE](./NOTICE).
 
 ### Credits

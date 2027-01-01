@@ -4,12 +4,14 @@
 # three changes:
 #
 # - `id: poteto`, ordered after `standard` (1) and `cordis` / `claude-code` (5).
-# - `poteto-mode`: right after the persona row, injects poteto's `poteto-mode`
-#   rules and the Cursor→DSH harness mapping as system prompt sections.
+# - `poteto-mode`: right after the persona row, injects three system prompt
+#   sections: the Cursor→DSH harness mapping, a catalog of every bundled skill
+#   (generated from the skills' frontmatter), and poteto's `poteto-mode` rules.
 # - `skill-filesystem`: also scans the bundled pstack skills. Those skills carry
 #   `disable-model-invocation: true`, so they stay out of the model-facing `skill`
 #   catalog by design; the agent loads them by reading `<bundledSkillDir>/<name>/SKILL.md`
-#   (the harness section gives it that absolute path).
+#   (the harness section gives it that absolute path, the catalog section tells it
+#   what each skill is for).
 #
 # Edits saved from the Web editor override this row's `config.plugins` by id from
 # the profile patch.

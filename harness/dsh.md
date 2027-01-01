@@ -13,6 +13,10 @@ The `skill` tool hides every pstack skill because they carry `disable-model-invo
 
 When you tell the user to type a skill, write `/<name>`.
 
+## Picking a skill
+
+The operator talks in plain language and does not remember skill names, so never wait for one to be typed. The `Bundled skill catalog` section that follows lists every bundled skill with its purpose. On each request, judge whether one of them matches what the operator wants, and when it does, read that skill first and follow it, then do the task. The Poteto mode rules name the skills they route to by themselves; the catalog covers the rest, such as `how`, `why`, `tdd`, `blast-radius`, `reframe`, `sharpen`, `recall` and `ketchup`. Load only the skills the request needs. Open your reply with one short line naming the skill you loaded, so the operator learns which ones exist. When no skill fits, just do the task.
+
 ## Tools
 
 | Cursor | DeepSeek Harness |
