@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "poteto 预设",
+    "description": "新增 poteto 智能体预设：系统提示词带上 poteto-mode 规则，并打包 pstack 全部 60 个技能与 cursor-team-kit 的 deslop、control-ui、control-cli，附 Cursor→DSH 映射表。新建会话时在智能体预设列表中选择它。"
+  }
+}

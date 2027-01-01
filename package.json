@@ -1,0 +1,57 @@
+{
+	"name": "dsh-poteto-preset",
+	"version": "0.1.0",
+	"description": "poteto-mode agent preset for DeepSeek Harness: pstack's playbooks, principles and full skill library, vendored from cursor/plugins, with a Cursor-to-DSH harness mapping.",
+	"keywords": [
+		"dsh",
+		"dsh-plugin",
+		"dsh-bundle",
+		"deepseek-harness",
+		"preset",
+		"agent-preset",
+		"pstack",
+		"poteto-mode"
+	],
+	"license": "MIT",
+	"packageManager": "pnpm@11.28.5",
+	"homepage": "https://github.com/linrx-223/dsh-poteto-preset#readme",
+	"bugs": {
+		"url": "https://github.com/linrx-223/dsh-poteto-preset/issues"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/linrx-223/dsh-poteto-preset.git"
+	},
+	"type": "module",
+	"main": "index.js",
+	"exports": {
+		".": "./index.js",
+		"./locale/*.json": "./locale/*.json",
+		"./icon": "./icon.svg",
+		"./cordis.patch.yml": "./cordis.patch.yml",
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"index.js",
+		"harness",
+		"skills",
+		"agents",
+		"cordis.patch.yml",
+		"locale/*.json",
+		"icon.svg",
+		"README.md",
+		"LICENSE",
+		"NOTICE",
+		"LICENSES"
+	],
+	"icon": "icon.svg",
+	"engines": {
+		"dsh": ">=0.4.0-alpha.1",
+		"node": ">=24"
+	},
+	"dsh": {
+		"bundle": {
+			"patch": "./cordis.patch.yml"
+		}
+	}
+}

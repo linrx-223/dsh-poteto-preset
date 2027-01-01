@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "poteto preset",
+    "description": "Adds the poteto agent preset: poteto-mode's rules in the system prompt plus pstack's full skill library (60 skills) and the cursor-team-kit deslop, control-ui and control-cli skills, with a Cursor-to-DSH harness mapping. Pick it from the agent preset roster when starting a session."
+  }
+}
